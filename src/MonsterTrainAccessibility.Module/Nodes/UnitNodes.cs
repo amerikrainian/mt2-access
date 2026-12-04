@@ -65,7 +65,11 @@ namespace MonsterTrainAccessibility.Module.Nodes
             return parts;
         }
 
-        // Each status the unit shows, by its name and stacks as the game words it ("Rage 3"); armor is
+        // Each status the unit shows, by its name and stacks as the unit's own tooltip titles it ("Rage 3":
+        // the name, then the count when the status shows one; TooltipUI.GetStatusEffectCharacterContent),
+        // a single stack by its name alone ("Rage"; the buffer's tooltip still says "Rage 1").
+        // Never the "_Stack_CardText" terms GetLocalizedName reads for a count: some are stale (Frostbite's
+        // English is "Poison {0}") and some missing (Mute's and Silence's read "KEY>>...<<"). Armor is
         // in the health part, the ability's cooldown in the ability's.
         private static IEnumerable<string> Statuses(CharacterState unit)
         {
@@ -77,8 +81,9 @@ namespace MonsterTrainAccessibility.Module.Nodes
                 if (state == null || stack.Count <= 0 || state.IsHidden()) continue;
                 string id = state.GetStatusId();
                 if (id == "armor" || id == "unit_ability" || id == "cooldown") continue;
-                string name = StatusEffectManager.GetLocalizedName(id, stack.Count, inBold: false, showStacks: state.ShowStackCount());
-                if (!string.IsNullOrWhiteSpace(name)) yield return name;
+                string name = StatusEffectManager.GetLocalizedName(id, 1, inBold: false, showStacks: false);
+                if (string.IsNullOrWhiteSpace(name)) continue;
+                yield return state.ShowStackCount() && stack.Count > 1 ? name + " " + stack.Count : name;
             }
         }
 
