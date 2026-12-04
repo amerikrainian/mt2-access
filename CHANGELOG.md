@@ -1,5 +1,10 @@
 # Changelog
 
+## V0.4.1
+
+- Frostbite tooltip in combat is no longer called poison.
+- Strip weird symbols from mute status.
+
 ## V0.4.0
 
 - Adds support for better random start mod.
